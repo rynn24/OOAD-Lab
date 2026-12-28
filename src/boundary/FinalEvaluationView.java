@@ -10,14 +10,10 @@ public class FinalEvaluationView extends JFrame {
 
     public FinalEvaluationView(EvaluationController evaluationController) { 
 
-        setTitle("Final Evaluation Form");
-        setSize(420, 340);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setLocationRelativeTo(null);
-        setLayout(new BorderLayout(10, 10));
+        UIStyle.setupForm(this, "Final Evaluation Form");
 
         JPanel formPanel = new JPanel(new GridLayout(5, 2, 8, 8));
-        formPanel.setBorder(BorderFactory.createEmptyBorder(15, 20, 10, 20));
+        formPanel.setBorder(UIStyle.FORM_BORDER);
 
         JTextField placementField = new JTextField("P001");
         JTextField wpField = new JTextField("4");

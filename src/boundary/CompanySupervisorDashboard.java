@@ -12,22 +12,17 @@ public class CompanySupervisorDashboard extends JFrame {
 
     public CompanySupervisorDashboard(CompanySupervisor supervisor, EvaluationController evaluationController) {
         
-
-        setTitle("Company Supervisor Dashboard");
-        setSize(450, 280);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
-        setLayout(new BorderLayout(10, 10));
+        UIStyle.setupDashboard(this, "Company Supervisor Dashboard");
 
         JLabel header = new JLabel(
                 "Welcome, " + supervisor.getName() + " (" + supervisor.getCompanyName() + ")",
                 SwingConstants.CENTER);
-        header.setFont(new Font("SansSerif", Font.BOLD, 14));
-        header.setBorder(BorderFactory.createEmptyBorder(15, 10, 5, 10));
+        header.setFont(UIStyle.SUBTITLE_FONT);
+        header.setBorder(UIStyle.TITLE_BORDER);
         add(header, BorderLayout.NORTH);
 
         JPanel btnPanel = new JPanel(new GridLayout(3, 1, 10, 10));
-        btnPanel.setBorder(BorderFactory.createEmptyBorder(15, 60, 20, 60));
+        btnPanel.setBorder(UIStyle.PANEL_BORDER);
 
         JButton viewInternsBtn = new JButton("View Assigned Interns");
         JButton submitEvalBtn = new JButton("Submit Final Evaluation");
