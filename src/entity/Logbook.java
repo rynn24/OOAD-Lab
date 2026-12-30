@@ -8,6 +8,7 @@ public class Logbook {
     private String fileName;
     private String filePath;
     private LocalDate uploadDate;
+    private Placement placement;
 
     public Logbook(String logbookID, String fileName, String filePath, LocalDate uploadDate) {
 
@@ -34,4 +35,6 @@ public class Logbook {
         this.fileName = fileName;
         this.uploadDate = LocalDate.now();
     }
+
+    public Placement getPlacement() { return placement; }
 }

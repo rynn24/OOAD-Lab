@@ -2,16 +2,16 @@ package entity;
 
 public class Placement {
     private final String placementID;
-    private final String studentName;
-    private final String status; // e.g., "APPROVED", "PENDING"
+    private final String studentID;
+    private final String status;
 
-    public Placement(String placementID, String studentName, String status) {
+    public Placement(String placementID, String studentID, String status) {
         this.placementID = placementID;
-        this.studentName = studentName;
+        this.studentID = studentID;
         this.status = status;
     }
 
     public String getPlacementID() { return placementID; }
-    public String getStudentName() { return studentName; }
+    public String getStudentID() { return studentID; }
     public String getStatus() { return status; }
 }

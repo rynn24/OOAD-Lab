@@ -1,4 +1,3 @@
-
 package entity;
 
 import java.time.LocalDate;
@@ -55,6 +54,19 @@ public class WeeklyReport {
     }
 
     public void addFeedback(String feedback) {
-        this.feedback = feedback;
+        if (feedback != null && !feedback.trim().isEmpty()) {
+            this.feedback = feedback;
+        }
+    }
+
+    public void resubmitReport(String activitySummary) {
+        
+        if (activitySummary != null && !activitySummary.trim().isEmpty()) {
+            
+            this.activitySummary = activitySummary;
+            this.submissionDate = LocalDate.now();
+            this.reviewStatus = "PENDING";
+            this.feedback = "";
+        }
     }
 }
