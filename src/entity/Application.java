@@ -39,6 +39,6 @@ public class Application {
         }
     }
 
-    public Student getStudentID() { return student.getStudentID(); }
+    public String getStudentID() { return student.getStudentID(); }
 }
 

@@ -9,11 +9,13 @@ public class Opportunity {
     private String opportunityID;
     private String position;
     private int capacity;
+    private Company company;
     private List<Application> applications;
 
-    public Opportunity(String opportunityID, String position, int capacity) {
+    public Opportunity(String opportunityID, Company company, String position, int capacity) {
 
         this.opportunityID = opportunityID;
+        this.company = company;
         this.position = position;
         this.capacity = capacity;
         this.applications = new ArrayList<>();
@@ -22,6 +24,23 @@ public class Opportunity {
     public String getOpportunityID() { return opportunityID; }
     public String getPosition() { return position; }
     public int getCapacity() { return capacity; }
+    public Company getCompany() { return company; }
+
+    public void setCompany(Company company) {
+        if (company != null) {
+            this.company = company;
+        }
+    }
+
+    public void setPosition(String position) {
+        this.position = position;
+    }
+
+    public void setCapacity(int capacity) {
+        if (capacity >= 1) {
+            this.capacity = capacity;
+        }
+    }
 
     public int getAvailableSlots() {
         int approvedCount = 0;
