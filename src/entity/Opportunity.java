@@ -1,3 +1,4 @@
+//will do some changes later
 package entity;
 
 import java.util.ArrayList;
@@ -26,7 +27,7 @@ public class Opportunity {
         int approvedCount = 0;
 
         for (Application app : applications) {
-            if ("APPROVED".equalsIgnoreCase(app.getApplicationStatus())) {
+            if (app.getStatus() == ApplicationStatus.APPROVED) {
                 approvedCount++;
             }
         }

@@ -25,7 +25,7 @@ public class LogbookController {
     // Upload Logbook
     public Logbook uploadLogbook(Placement placement, String filePath) {
 
-        if (placement == null || !validateFile(filePath)) { return null; }
+        if (placement == null || !"APPROVED".equals(placement.getStatus()) || !validateFile(filePath)) { return null; }
 
         File file = new File(filePath);
 

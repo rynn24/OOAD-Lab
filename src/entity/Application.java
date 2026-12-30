@@ -7,7 +7,7 @@ public class Application {
     // Attributes
     private String applicationID;
     private LocalDate applicationDate;
-    private String status;
+    private ApplicationStatus status;
 
     // Associations
     private Student student;
@@ -19,7 +19,7 @@ public class Application {
         this.applicationDate = applicationDate;
         this.student = student;
         this.opportunity = opportunity;
-        this.status = "PENDING";
+        this.status = ApplicationStatus.PENDING;
 
         if (opportunity != null) {
             opportunity.addApplication(this);
@@ -30,16 +30,13 @@ public class Application {
     public LocalDate getApplicationDate() { return applicationDate; }
     public Student getStudent() { return student; }
     public Opportunity getOpportunity() { return opportunity; }
-    public String getApplicationStatus() { return status; }
+    public ApplicationStatus getStatus() { return status; }
 
-    public void updateStatus(String status) {
+    public void setStatus(ApplicationStatus status) {
 
-        if ("PENDING".equals(status) ||
-            "APPROVED".equals(status) ||
-            "REJECTED".equals(status) ||
-            "CANCELLED".equals(status)) {
-
+        if (status != null) {
             this.status = status;
         }
     }
 }
+

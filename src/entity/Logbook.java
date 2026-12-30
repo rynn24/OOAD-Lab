@@ -10,12 +10,13 @@ public class Logbook {
     private LocalDate uploadDate;
     private Placement placement;
 
-    public Logbook(String logbookID, String fileName, String filePath, LocalDate uploadDate) {
+    public Logbook(String logbookID, String fileName, String filePath, LocalDate uploadDate, Placement placement) {
 
         this.logbookID = logbookID;
         this.fileName = fileName;
         this.filePath = filePath;
         this.uploadDate = uploadDate;
+        this.placement = placement;
     }
 
     public String getLogbookID() { return logbookID; }

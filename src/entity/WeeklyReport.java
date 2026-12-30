@@ -9,7 +9,7 @@ public class WeeklyReport {
     private int weekNumber;
     private String activitySummary;
     private LocalDate submissionDate;
-    private String reviewStatus;
+    private ReportStatus reviewStatus;
     private String feedback;
 
     // Association
@@ -22,7 +22,7 @@ public class WeeklyReport {
         this.activitySummary = activitySummary;
         this.submissionDate = submissionDate;
         this.placement = placement;
-        this.reviewStatus = "PENDING";
+        this.reviewStatus = ReportStatus.PENDING;
         this.feedback = "";
     }
 
@@ -30,7 +30,7 @@ public class WeeklyReport {
     public int getWeekNumber() { return weekNumber; }
     public String getActivitySummary() { return activitySummary; }
     public LocalDate getSubmissionDate() { return submissionDate; }
-    public String getReviewStatus() { return reviewStatus; }
+    public ReportStatus getReviewStatus() { return reviewStatus; }
     public String getFeedback() { return feedback; }
     public Placement getPlacement() { return placement; }
 
@@ -43,11 +43,9 @@ public class WeeklyReport {
                 + "\nFeedback: " + feedback;
     }
 
-    public void updateStatus(String status) {
+    public void updateStatus(ReportStatus status) {
 
-        if ("PENDING".equals(status) ||
-            "REVIEWED".equals(status) ||
-            "REVISION_REQUIRED".equals(status)) {
+        if (status != null) {
 
             this.reviewStatus = status;
         }
@@ -65,7 +63,7 @@ public class WeeklyReport {
             
             this.activitySummary = activitySummary;
             this.submissionDate = LocalDate.now();
-            this.reviewStatus = "PENDING";
+            this.reviewStatus = ReportStatus.PENDING;
             this.feedback = "";
         }
     }

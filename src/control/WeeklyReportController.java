@@ -3,6 +3,7 @@ package control;
 import entity.Placement;
 import entity.Student;
 import entity.WeeklyReport;
+import entity.ReportStatus;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +29,7 @@ public class WeeklyReportController {
             
         if (existingReport.getPlacement() != null && existingReport.getPlacement().getPlacementID().equals(placement.getPlacementID()) && existingReport.getWeekNumber() == report.getWeekNumber()) {
             
-            if ("REVISION_REQUIRED".equals(existingReport.getReviewStatus())) {
+            if (existingReport.getReviewStatus() == ReportStatus.REVISION_REQUIRED) {
 
                 existingReport.resubmitReport(report.getActivitySummary());
 
@@ -84,10 +85,10 @@ public class WeeklyReportController {
 
     public void reviewReports(WeeklyReport report) {
 
-        if (report != null) { report.updateStatus("REVIEWED"); }
+        if (report != null) { report.updateStatus(ReportStatus.REVIEWED); }
     }
 
-    public void updateReportStatus(WeeklyReport report, String status) {
+    public void updateReportStatus(WeeklyReport report, ReportStatus status) {
 
         if (report != null) { report.updateStatus(status); }
     }
