@@ -38,5 +38,7 @@ public class Application {
             this.status = status;
         }
     }
+
+    public Student getStudentID() { return student.getStudentID(); }
 }
 
