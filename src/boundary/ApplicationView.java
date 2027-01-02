@@ -33,7 +33,7 @@ public class ApplicationView extends JPanel {
         // Title
         JLabel title = new JLabel("My Applications");
 
-        title.setFont(new Font("Arial", Font.BOLD, 22));
+        title.setFont(UIStyle.TITLE_FONT.deriveFont(22f));
 
         add(title, BorderLayout.NORTH);
 

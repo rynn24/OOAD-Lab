@@ -159,7 +159,7 @@ public class StudentDashboard extends JFrame {
         JLabel title = new JLabel("ITMS | Student Portal");
 
         title.setForeground(Color.WHITE);
-        title.setFont(new Font("Arial", Font.BOLD, 24));
+        title.setFont(UIStyle.TITLE_FONT.deriveFont(24f));
 
         JLabel welcome = new JLabel(
                 "Welcome, " + studentName + " (" + studentID + ")"
@@ -170,9 +170,9 @@ public class StudentDashboard extends JFrame {
         );
 
         welcome.setForeground(Color.WHITE);
-        welcome.setFont(new Font("Arial", Font.PLAIN, 13));
+        welcome.setFont(UIStyle.SUBTITLE_FONT.deriveFont(Font.PLAIN, 14f));
         programme.setForeground(Color.WHITE);
-        programme.setFont(new Font("Arial", Font.PLAIN, 13));
+        programme.setFont(UIStyle.SUBTITLE_FONT.deriveFont(Font.PLAIN, 13f));
 
         JPanel studentInfo = new JPanel(new GridLayout(2, 1, 0, 3));
         studentInfo.setOpaque(false);

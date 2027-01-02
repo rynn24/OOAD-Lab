@@ -38,7 +38,7 @@ public class OpportunityView extends JPanel {
 
         // Title
         JLabel title = new JLabel("Available Internship Opportunities");
-        title.setFont(new Font("Arial", Font.BOLD, 22));
+        title.setFont(UIStyle.TITLE_FONT.deriveFont(22f));
 
         add(title, BorderLayout.NORTH);
 

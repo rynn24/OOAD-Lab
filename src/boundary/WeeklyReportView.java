@@ -45,7 +45,7 @@ public class WeeklyReportView extends JPanel {
         // Title
         JLabel title = new JLabel("Weekly Report Management");
 
-        title.setFont(new Font("Arial", Font.BOLD, 22));
+        title.setFont(UIStyle.TITLE_FONT.deriveFont(22f));
 
         companyLabel = new JLabel("Company: Not available");
         positionLabel = new JLabel("Position: Not available");
