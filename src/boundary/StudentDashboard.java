@@ -4,18 +4,19 @@ package boundary;
 
 import control.ApplicationController;
 import control.WeeklyReportController;
+import control.LogbookController;
 
 import entity.Student;
-import entity.Opportunity;
-import entity.Company;
-import entity.Application;
 import entity.Placement;
+import entity.Opportunity;
+import entity.Application;
+import entity.ApplicationStatus;
 
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 public class StudentDashboard extends JFrame {
 
@@ -23,23 +24,27 @@ public class StudentDashboard extends JFrame {
     private String studentID;
     private String studentName;
     private Student student;
-    private Placement placement;
+    // Shared list owned by the application; do not copy it.
+    private final List<Placement> placements;
+    private Placement reportPlacement;
+    private Placement logbookPlacement;
+    private JPanel reportsCard;
+    private JPanel logbookCard;
 
-    // Controller
+    // Controllers
     private ApplicationController applicationController;
     private WeeklyReportController weeklyReportController;
+    private LogbookController logbookController;
 
     // CardLayout
     private CardLayout cardLayout;
     private JPanel cardPanel;
 
-    // Tables
-    private JTable opportunitiesTable;
-    private JTable applicationsTable;
-
-    // Available Opportunities
-    private List<Opportunity> availableOpportunities =
-            new ArrayList<>();
+    // Boundary Views
+    private OpportunityView opportunityView;
+    private ApplicationView applicationView;
+    private WeeklyReportView weeklyReportView;
+    private LogbookView logbookView;
 
 
     // =====================================
@@ -53,7 +58,7 @@ public class StudentDashboard extends JFrame {
 
 
     // =====================================
-    // New Constructor
+    // Application Constructor
     // =====================================
 
     public StudentDashboard(
@@ -62,9 +67,14 @@ public class StudentDashboard extends JFrame {
             Student student,
             ApplicationController applicationController) {
 
-        this(studentID, studentName, student, applicationController, null, null);
+        this(studentID, studentName, student,
+                applicationController, null, null);
     }
 
+
+    // =====================================
+    // Existing Six-Parameter Constructor
+    // =====================================
 
     public StudentDashboard(
             String studentID,
@@ -73,13 +83,59 @@ public class StudentDashboard extends JFrame {
             ApplicationController applicationController,
             WeeklyReportController weeklyReportController,
             Placement placement) {
+
+        this(studentID, studentName, student,
+                applicationController,
+                weeklyReportController,
+                placement,
+                null);
+    }
+
+
+    // =====================================
+    // Full Integration Constructor
+    // =====================================
+
+    public StudentDashboard(
+            String studentID,
+            String studentName,
+            Student student,
+            ApplicationController applicationController,
+            WeeklyReportController weeklyReportController,
+            Placement placement,
+            LogbookController logbookController) {
+
+        this(studentID, studentName, student, applicationController,
+                weeklyReportController, placement, logbookController, null);
+    }
+
+    // Shared-list constructor: reads the latest placements on every page opening.
+    // The existing single-placement argument remains the fallback for older callers.
+    public StudentDashboard(
+            String studentID,
+            String studentName,
+            Student student,
+            ApplicationController applicationController,
+            WeeklyReportController weeklyReportController,
+            Placement placement,
+            LogbookController logbookController,
+            List<Placement> placements) {
+
         this.studentID = studentID;
         this.studentName = studentName;
         this.student = student;
+
         this.applicationController = applicationController;
         this.weeklyReportController = weeklyReportController;
-        this.placement = placement;
+        this.placements = placements != null ? placements
+                : placement == null ? Collections.emptyList()
+                : Collections.singletonList(placement);
+        this.logbookController = logbookController;
 
+
+        // =====================================
+        // Frame Setup
+        // =====================================
 
         setTitle("ITMS - Student Dashboard");
         setSize(900, 600);
@@ -109,11 +165,22 @@ public class StudentDashboard extends JFrame {
                 "Welcome, " + studentName + " (" + studentID + ")"
         );
 
+        JLabel programme = new JLabel(
+                "Programme: " + (student != null ? student.getProgramme() : "Not available")
+        );
+
         welcome.setForeground(Color.WHITE);
-        welcome.setFont(new Font("Arial", Font.PLAIN, 14));
+        welcome.setFont(new Font("Arial", Font.PLAIN, 13));
+        programme.setForeground(Color.WHITE);
+        programme.setFont(new Font("Arial", Font.PLAIN, 13));
+
+        JPanel studentInfo = new JPanel(new GridLayout(2, 1, 0, 3));
+        studentInfo.setOpaque(false);
+        studentInfo.add(welcome);
+        studentInfo.add(programme);
 
         header.add(title, BorderLayout.NORTH);
-        header.add(welcome, BorderLayout.SOUTH);
+        header.add(studentInfo, BorderLayout.SOUTH);
 
 
         // =====================================
@@ -147,7 +214,7 @@ public class StudentDashboard extends JFrame {
 
 
         // =====================================
-        // CardLayout
+        // CardLayout Setup
         // =====================================
 
         cardLayout = new CardLayout();
@@ -161,45 +228,82 @@ public class StudentDashboard extends JFrame {
         );
 
 
-        // Opportunities Page
-        JPanel opportunitiesPage = createOpportunitiesPage();
+        // =====================================
+        // Create Four Boundary Views
+        // =====================================
+
+        // 1. Application View
+        if (student != null && applicationController != null) {
+
+            applicationView = new ApplicationView(
+                    student,
+                    applicationController
+            );
+
+        } else {
+
+            applicationView = null;
+        }
 
 
-        // Applications Page
-        JPanel applicationsPage = createApplicationsPage();
+        // 2. Opportunity View
+        if (student != null && applicationController != null) {
+
+            opportunityView = new OpportunityView(
+                    student,
+                    applicationController,
+                    opportunity -> {
+                        applicationView.displaySubmissionSuccess();
+                        cardLayout.show(cardPanel, "APPLICATIONS");
+                    }
+            );
+
+        } else {
+
+            opportunityView = null;
+        }
 
 
-        // Weekly Reports Page
-        JPanel reportsPage = createPage(
-                "Weekly Report Management"
-        );
-
-
-        // Logbook Page
-        JPanel logbookPage = createPage(
-                "Upload Your Training Logbook"
-        );
-
-
-        // Add Pages
-        cardPanel.add(homePage, "HOME");
-
-        cardPanel.add(opportunitiesPage, "OPPORTUNITIES");
-
-        cardPanel.add(applicationsPage, "APPLICATIONS");
-
-        cardPanel.add(reportsPage, "REPORTS");
-
-        cardPanel.add(logbookPage, "LOGBOOK");
+        // 3 and 4. Create placement-dependent pages when opened.
+        reportsCard = new JPanel(new BorderLayout());
+        logbookCard = new JPanel(new BorderLayout());
+        reportsCard.add(createPage("Open Weekly Reports to check your placement."));
+        logbookCard.add(createPage("Open Upload Logbook to check your placement."));
 
 
         // =====================================
-        // Button Actions
+        // Add Views to CardLayout
+        // =====================================
+
+        cardPanel.add(homePage, "HOME");
+
+        cardPanel.add(
+                opportunityView != null
+                        ? opportunityView
+                        : createPage("Opportunity Controller Not Connected"),
+                "OPPORTUNITIES"
+        );
+
+        cardPanel.add(
+                applicationView != null
+                        ? applicationView
+                        : createPage("Application Controller Not Connected"),
+                "APPLICATIONS"
+        );
+
+        cardPanel.add(reportsCard, "REPORTS");
+        cardPanel.add(logbookCard, "LOGBOOK");
+
+
+        // =====================================
+        // Navigation Actions
         // =====================================
 
         opportunitiesButton.addActionListener(e -> {
 
-            refreshOpportunities();
+            if (opportunityView != null) {
+                opportunityView.displayOpportunities();
+            }
 
             cardLayout.show(cardPanel, "OPPORTUNITIES");
         });
@@ -207,22 +311,17 @@ public class StudentDashboard extends JFrame {
 
         applicationsButton.addActionListener(e -> {
 
-            refreshApplications();
+            if (applicationView != null) {
+                applicationView.displayApplications();
+            }
 
             cardLayout.show(cardPanel, "APPLICATIONS");
         });
 
 
-        reportsButton.addActionListener(e -> {
+        reportsButton.addActionListener(e -> showWeeklyReports());
 
-            cardLayout.show(cardPanel, "REPORTS");
-        });
-
-
-        logbookButton.addActionListener(e -> {
-
-            cardLayout.show(cardPanel, "LOGBOOK");
-        });
+        logbookButton.addActionListener(e -> showLogbook());
 
 
         // =====================================
@@ -267,8 +366,98 @@ public class StudentDashboard extends JFrame {
     }
 
 
+    // Find a placement belonging to this student and backed by its approved application.
+    private static Placement findApprovedPlacement(Student student,
+            List<Placement> placements, List<Application> applications) {
+        if (student == null) {
+            return null;
+        }
+        for (Placement candidate : placements) {
+            if (candidate != null
+                    && Objects.equals(student.getStudentID(), candidate.getStudentID())
+                    && "APPROVED".equalsIgnoreCase(candidate.getStatus())
+                    && findApprovedApplication(candidate, applications) != null) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    private static Application findApprovedApplication(Placement placement,
+            List<Application> applications) {
+        if (placement == null) {
+            return null;
+        }
+        for (Application application : applications) {
+            Opportunity opportunity = application.getOpportunity();
+            if (application.getStatus() == ApplicationStatus.APPROVED
+                    && application.getStudent() != null
+                    && Objects.equals(placement.getStudentID(), application.getStudentID())
+                    && Objects.equals(placement.getApplicationID(), application.getApplicationID())
+                    && opportunity != null
+                    && Objects.equals(placement.getOpportunityID(), opportunity.getOpportunityID())) {
+                return application;
+            }
+        }
+        return null;
+    }
+
+    private List<Application> getCurrentApplications() {
+        return student != null && applicationController != null
+                ? applicationController.checkApplicationStatus(student)
+                : Collections.emptyList();
+    }
+
+    private void showWeeklyReports() {
+        List<Application> applications = getCurrentApplications();
+        Placement approvedPlacement = findApprovedPlacement(student, placements, applications);
+        if (weeklyReportController == null || approvedPlacement == null) {
+            weeklyReportView = null;
+            reportPlacement = null;
+            replaceCard(reportsCard, createPage(weeklyReportController == null
+                    ? "Weekly Report Controller Not Connected"
+                    : "Weekly Reports Available After Placement Approval"));
+        } else {
+            Opportunity opportunity = findApprovedApplication(approvedPlacement, applications).getOpportunity();
+
+            // Keep the existing form when the placement has not changed.
+            if (weeklyReportView == null || reportPlacement != approvedPlacement) {
+                weeklyReportView = new WeeklyReportView(student, approvedPlacement, weeklyReportController);
+                reportPlacement = approvedPlacement;
+                replaceCard(reportsCard, weeklyReportView);
+            }
+            weeklyReportView.displayPlacementDetails(opportunity);
+            weeklyReportView.displayReports();
+        }
+        cardLayout.show(cardPanel, "REPORTS");
+    }
+
+    private void showLogbook() {
+        Placement approvedPlacement = findApprovedPlacement(student, placements, getCurrentApplications());
+        if (logbookController == null || approvedPlacement == null) {
+            logbookView = null;
+            logbookPlacement = null;
+            replaceCard(logbookCard, createPage(logbookController == null
+                    ? "Logbook Controller Not Connected"
+                    : "Logbook Available After Placement Approval"));
+        } else if (logbookView == null || logbookPlacement != approvedPlacement) {
+            logbookView = new LogbookView(approvedPlacement, logbookController);
+            logbookPlacement = approvedPlacement;
+            replaceCard(logbookCard, logbookView);
+        }
+        cardLayout.show(cardPanel, "LOGBOOK");
+    }
+
+    private void replaceCard(JPanel card, JPanel content) {
+        card.removeAll();
+        card.add(content, BorderLayout.CENTER);
+        card.revalidate();
+        card.repaint();
+    }
+
+
     // =====================================
-    // Create General Page
+    // Create Home Page
     // =====================================
 
     private JPanel createPage(String message) {
@@ -280,7 +469,7 @@ public class StudentDashboard extends JFrame {
         );
 
         JLabel label = new JLabel(
-                message,
+                "<html><div style='text-align:center; width:400px'>" + message + "</div></html>",
                 SwingConstants.CENTER
         );
 
@@ -291,338 +480,5 @@ public class StudentDashboard extends JFrame {
         panel.add(label, BorderLayout.CENTER);
 
         return panel;
-    }
-
-
-    // =====================================
-    // Browse Opportunities Page
-    // =====================================
-
-    private JPanel createOpportunitiesPage() {
-
-        JPanel panel = new JPanel(
-                new BorderLayout(10, 10)
-        );
-
-        panel.setBorder(
-                BorderFactory.createEmptyBorder(20, 20, 20, 20)
-        );
-
-        JLabel heading = new JLabel(
-                "Available Internship Opportunities"
-        );
-
-        heading.setFont(
-                new Font("Arial", Font.BOLD, 20)
-        );
-
-
-        // Table Columns
-        String[] columns = {
-                "Opportunity ID",
-                "Company",
-                "Position",
-                "Available Slots"
-        };
-
-        DefaultTableModel model =
-                new DefaultTableModel(columns, 0) {
-
-                    @Override
-                    public boolean isCellEditable(
-                            int row, int column) {
-
-                        return false;
-                    }
-                };
-
-        opportunitiesTable = new JTable(model);
-
-        opportunitiesTable.setRowHeight(30);
-
-        opportunitiesTable.setSelectionMode(
-                ListSelectionModel.SINGLE_SELECTION
-        );
-
-        JScrollPane scrollPane =
-                new JScrollPane(opportunitiesTable);
-
-
-        // Apply Button
-        JButton applyButton = new JButton("Apply");
-
-        applyButton.addActionListener(e -> {
-
-            int selectedRow =
-                    opportunitiesTable.getSelectedRow();
-
-            if (selectedRow == -1) {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Please select an opportunity first."
-                );
-
-                return;
-            }
-
-            if (student == null ||
-                    applicationController == null) {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Student or Application Controller is not connected."
-                );
-
-                return;
-            }
-
-            int modelRow =
-                    opportunitiesTable.convertRowIndexToModel(
-                            selectedRow
-                    );
-
-            if (modelRow < 0 ||
-                    modelRow >= availableOpportunities.size()) {
-
-                return;
-            }
-
-            Opportunity selectedOpportunity =
-                    availableOpportunities.get(modelRow);
-
-
-            // Submit Application
-            Application application =
-                    applicationController.submitApplication(
-                            student,
-                            selectedOpportunity
-                    );
-
-
-            if (application != null) {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Application submitted successfully!\n"
-                        + "Application ID: "
-                        + application.getApplicationID(),
-                        "Success",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
-
-                refreshOpportunities();
-                refreshApplications();
-
-            } else {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Application failed.\n"
-                        + "You may have already applied or "
-                        + "the opportunity is unavailable.",
-                        "Application Failed",
-                        JOptionPane.WARNING_MESSAGE
-                );
-            }
-        });
-
-
-        JPanel buttonPanel = new JPanel(
-                new FlowLayout(FlowLayout.RIGHT)
-        );
-
-        buttonPanel.add(applyButton);
-
-
-        panel.add(heading, BorderLayout.NORTH);
-        panel.add(scrollPane, BorderLayout.CENTER);
-        panel.add(buttonPanel, BorderLayout.SOUTH);
-
-        return panel;
-    }
-
-
-    // =====================================
-    // Refresh Opportunities
-    // =====================================
-
-    private void refreshOpportunities() {
-
-        if (opportunitiesTable == null) {
-            return;
-        }
-
-        DefaultTableModel model =
-                (DefaultTableModel) opportunitiesTable.getModel();
-
-        model.setRowCount(0);
-
-        availableOpportunities.clear();
-
-
-        if (applicationController == null) {
-
-            model.addRow(new Object[]{
-                    "N/A",
-                    "N/A",
-                    "Controller Not Connected",
-                    0
-            });
-
-            return;
-        }
-
-
-        availableOpportunities =
-                applicationController.getAvailableOpportunities();
-
-
-        for (Opportunity opportunity :
-                availableOpportunities) {
-
-            Company company = opportunity.getCompany();
-
-            String companyName =
-                    company == null
-                    ? "Unknown"
-                    : company.getCompanyName();
-
-            model.addRow(new Object[]{
-
-                    opportunity.getOpportunityID(),
-
-                    companyName,
-
-                    opportunity.getPosition(),
-
-                    opportunity.getAvailableSlots()
-            });
-        }
-    }
-
-
-    // =====================================
-    // My Applications Page
-    // =====================================
-
-    private JPanel createApplicationsPage() {
-
-        JPanel panel = new JPanel(
-                new BorderLayout(10, 10)
-        );
-
-        panel.setBorder(
-                BorderFactory.createEmptyBorder(20, 20, 20, 20)
-        );
-
-        JLabel heading = new JLabel(
-                "My Application Records"
-        );
-
-        heading.setFont(
-                new Font("Arial", Font.BOLD, 20)
-        );
-
-
-        // Table Columns
-        String[] columns = {
-                "Application ID",
-                "Position",
-                "Application Date",
-                "Status"
-        };
-
-        DefaultTableModel model =
-                new DefaultTableModel(columns, 0) {
-
-                    @Override
-                    public boolean isCellEditable(
-                            int row, int column) {
-
-                        return false;
-                    }
-                };
-
-        applicationsTable = new JTable(model);
-
-        applicationsTable.setRowHeight(30);
-
-        JScrollPane scrollPane =
-                new JScrollPane(applicationsTable);
-
-
-        // Refresh Button
-        JButton refreshButton = new JButton("Refresh");
-
-        refreshButton.addActionListener(e ->
-                refreshApplications()
-        );
-
-
-        JPanel buttonPanel = new JPanel(
-                new FlowLayout(FlowLayout.RIGHT)
-        );
-
-        buttonPanel.add(refreshButton);
-
-
-        panel.add(heading, BorderLayout.NORTH);
-        panel.add(scrollPane, BorderLayout.CENTER);
-        panel.add(buttonPanel, BorderLayout.SOUTH);
-
-        return panel;
-    }
-
-
-    // =====================================
-    // Refresh Applications
-    // =====================================
-
-    private void refreshApplications() {
-
-        if (applicationsTable == null) {
-            return;
-        }
-
-        DefaultTableModel model =
-                (DefaultTableModel) applicationsTable.getModel();
-
-        model.setRowCount(0);
-
-
-        if (student == null ||
-                applicationController == null) {
-
-            return;
-        }
-
-
-        List<Application> studentApplications =
-                applicationController.checkApplicationStatus(student);
-
-
-        for (Application application :
-                studentApplications) {
-
-            Opportunity opportunity =
-                    application.getOpportunity();
-
-            String position =
-                    opportunity == null
-                    ? "Unknown"
-                    : opportunity.getPosition();
-
-            model.addRow(new Object[]{
-
-                    application.getApplicationID(),
-
-                    position,
-
-                    application.getApplicationDate(),
-
-                    application.getStatus()
-            });
-        }
     }
 }
